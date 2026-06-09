@@ -1,0 +1,10 @@
+node_modules
+coverage
+.git
+.github
+*.md
+!README.md
+candidate
+BGA-hometask.zip
+.env
+.env.*

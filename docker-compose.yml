@@ -1,0 +1,51 @@
+services:
+  node1:
+    build:
+      context: .
+      target: runtime
+    container_name: blockchain-node1
+    ports:
+      - "3001:3001"
+      - "6001:6001"
+    environment:
+      PORT: 3001
+      P2P_PORT: 6001
+      DIFFICULTY: 2
+    volumes:
+      - node1-data:/data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://127.0.0.1:3001/chain/length',(r)=>{process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  node2:
+    build:
+      context: .
+      target: runtime
+    container_name: blockchain-node2
+    depends_on:
+      node1:
+        condition: service_healthy
+    ports:
+      - "3002:3002"
+      - "6002:6002"
+    environment:
+      PORT: 3002
+      P2P_PORT: 6002
+      DIFFICULTY: 2
+      PEER_HOST: node1
+      PEER_PORT: 6001
+    volumes:
+      - node2-data:/data
+
+volumes:
+  node1-data:
+  node2-data:
